@@ -1,54 +1,340 @@
-# Intiva Platform
+# SmartSpend – Personal Finance Management Platform
 
-This API is made with Java, Spring Boot and Spring Data and MongoDB persistence.
-It also uses Spring Security and JWT for authentication and authorization.
+SmartSpend is a personal finance management platform built with **Java and Spring Boot**. It provides REST APIs for managing financial transactions, accounts, categories, and spending limits, with secure and structured backend architecture.
 
-## Summary
+The project has been extended with a **Spending Anomaly Detection** feature that analyzes a user's recent expense history and identifies unusually high transactions.
 
-This application is a backend API for the Intiva Platform, which is a platform for managing expenses, savings and incomes.
-So, it includes the following features:
+## Features
 
-- Transaction management: Register and monitor all transactions, including expenses and incomes.
-- Categorization: Classify transactions into different categories for better organization and analysis.
-- Budget management: Set and track budgets for different categories of expenses and for different periods of time.
-- Savings management: Set and track savings goals, and monitor progress towards those goals.
-- Reminders and notifications: Set up reminders for upcoming bills, budget limits, and savings goals, and receive notifications to stay on track.
-- Family group management: Create and manage family groups to share expenses, budgets, and savings goals among family members.
-- Reporting and analytics: Generate reports and visualizations to analyze spending patterns, savings progress, and overall financial health.
-- User management: Manage user accounts, including registration, authentication, and authorization.
+### Financial Transactions
 
-## Technologies Used
+* Register income and expense transactions
+* Retrieve transactions by owner
+* Filter transactions by transaction type
+* Retrieve recent transactions
+* Support idempotent transaction registration
+* Validate financial transactions before processing
 
-For the development of this API, the following technologies were used:
+### Spending Anomaly Detection
 
-### Main Stack
+* Analyze proposed expenses against recent spending history
+* Calculate average spending
+* Calculate spending standard deviation
+* Calculate an anomaly threshold
+* Flag unusually high transactions
+* Require a minimum transaction history before performing detection
+* Return an explanation and statistical information through a REST API
 
-- Java 21: The programming language used for the development of the API.
-- Spring Boot: A framework for building Java applications, used to create the API.
-- Spring Data: A framework for data access, used to interact with the MongoDB database.
-- PostgreSQL: A relational database management system, used for storing data in the application.
-- Redis: An in-memory data structure store, used for caching and improving performance of the application.
-- Spring Security: A framework for securing Java applications, used for authentication and authorization.
-- JWT (JSON Web Tokens): A standard for securely transmitting information between parties, used for authentication and authorization.
-- Swagger: A tool for documenting and testing RESTful APIs, used to create API documentation and provide an interface for testing the API.
+### Spending Limits
+
+* Support spending limits based on financial accounts and categories
+* Automatically consume applicable limits for expense transactions
+* Validate transactions against configured limits
+
+### API Documentation
+
+* RESTful API architecture
+* Swagger/OpenAPI documentation
+* Documented transaction endpoints
+* Request and response validation
+
+### Security
+
+* Authentication and authorization using Spring Security
+* JWT-based security
+* Protected API endpoints
+
+## Spending Anomaly Detection
+
+The anomaly detection module evaluates a proposed expense using the user's recent expense transactions.
+
+The current implementation uses:
+
+```text
+Average Spending
+        +
+2 × Standard Deviation
+        =
+Anomaly Threshold
+```
+
+If:
+
+```text
+Transaction Amount > Anomaly Threshold
+```
+
+the transaction is flagged as unusual.
+
+A minimum of **5 previous expense transactions** is required before anomaly detection is performed.
+
+### Example
+
+If a user's recent spending is:
+
+```text
+₹500
+₹650
+₹700
+₹550
+₹800
+₹600
+```
+
+and the user attempts a transaction of:
+
+```text
+₹8,500
+```
+
+the system can identify it as an unusually high transaction and return an anomaly warning.
+
+## API Endpoint
+
+### Check Spending Anomaly
+
+```http
+GET /api/v1/transactions/anomaly-check
+```
+
+Parameters:
+
+```text
+ownerId
+amount
+```
+
+Example:
+
+```http
+GET /api/v1/transactions/anomaly-check?ownerId=1&amount=8500
+```
+
+Example response:
+
+```json
+{
+  "anomaly": true,
+  "amount": 8500,
+  "averageAmount": 633.33,
+  "standardDeviation": 99.44,
+  "threshold": 832.21,
+  "transactionCount": 6,
+  "message": "Unusual spending detected. This transaction is significantly higher than your recent spending pattern."
+}
+```
+
+## Architecture
+
+The project follows a layered/domain-oriented architecture:
+
+```text
+                    REST API
+                       |
+                       v
+                Controllers
+                       |
+                       v
+                 Application
+                    Services
+                       |
+                       v
+                  Domain Layer
+                       |
+                       v
+                Repository Layer
+                       |
+                       v
+                   Database
+```
+
+For anomaly detection:
+
+```text
+Transaction Request
+        |
+        v
+TransactionsController
+        |
+        v
+SpendingAnomalyDetectionService
+        |
+        v
+TransactionRepository
+        |
+        v
+Recent Expense History
+        |
+        v
+Statistical Analysis
+        |
+        v
+AnomalyDetectionResult
+        |
+        v
+REST Response
+```
+
+## Technology Stack
+
+### Backend
+
+* Java
+* Spring Boot
+* Spring Data JPA
+* Spring Security
+* JWT
+* Maven
+
+### Database
+
+* PostgreSQL
+* JPA/Hibernate
+
+### API
+
+* REST
+* Swagger/OpenAPI
 
 ### Testing
 
-- JUnit: A testing framework for Java, used for unit testing the API.
-- Mockito: A mocking framework for Java, used for creating mock objects in unit tests.
-- Spring Test: A framework for testing Spring applications, used for integration testing the API.
+* JUnit
+* Mockito
 
-### Approaches and Patterns
+### Development
 
-- RESTful API: The API follows REST principles for designing the endpoints and interactions.
-- MVC (Model-View-Controller): The application is structured following the MVC pattern.
-- Domain-Driven Design (DDD): The application is designed using DDD principles, focusing on the core domain and its logic.
-- Layered Architecture: The application is organized into layers, such as the domain layer, infrastructure layer, application layer, and interfaces, to separate concerns and improve maintainability.
-- Test-Driven Development (TDD): The development process follows TDD principles, where tests are written before the implementation of the functionality.
+* Git
+* GitHub
 
-## Documentation
+## Project Structure
 
-The project includes basic documentation and is available in the `docs` folder. It includes:
+```text
+intiva-api-platform/
+│
+├── src/
+│   ├── main/
+│   │   ├── java/
+│   │   │   └── com/
+│   │   │       └── resolum/
+│   │   │           └── intiva/
+│   │   │
+│   │   └── resources/
+│   │
+│   └── test/
+│
+├── pom.xml
+└── README.md
+```
 
-- C4 Model Software Architecture Diagrams: includes context, container and component level diagrams to provide an overview of the system architecture and its components.
-- Class Diagrams: includes class diagrams to illustrate the structure of the codebase and the relationships between classes.
+## Key Components
+
+### TransactionsController
+
+Handles REST endpoints related to financial transactions.
+
+### TransactionRepository
+
+Provides database access for transaction records and retrieval of recent expense history.
+
+### SpendingAnomalyDetectionService
+
+Defines the business logic for detecting unusual spending behavior.
+
+### SpendingAnomalyDetectionServiceImpl
+
+Implements the anomaly detection algorithm using average spending and standard deviation.
+
+### AnomalyDetectionResult
+
+Represents the result of an anomaly analysis, including:
+
+* Transaction amount
+* Average spending
+* Standard deviation
+* Threshold
+* Transaction count
+* Anomaly status
+* Explanation message
+
+## Running the Project
+
+Make sure the following are installed:
+
+* Java
+* Maven
+* PostgreSQL
+
+Clone the repository:
+
+```bash
+git clone https://github.com/aasthamahajan19/intiva-api-platform.git
+```
+
+Navigate to the project:
+
+```bash
+cd intiva-api-platform
+```
+
+Build the project:
+
+```bash
+mvn clean test
+```
+
+Run the application:
+
+```bash
+mvn spring-boot:run
+```
+
+## API Testing
+
+The APIs can be tested using:
+
+* Swagger UI
+* Postman
+* cURL
+
+The anomaly detection endpoint can be tested using:
+
+```text
+GET /api/v1/transactions/anomaly-check?ownerId=1&amount=8500
+```
+
+## Future Improvements
+
+Planned improvements include:
+
+* Monthly financial insights
+* Transaction CSV export
+* Personalized spending recommendations
+* Category-wise anomaly detection
+* Machine-learning-based anomaly detection
+* Real-time spending notifications
+* Advanced financial dashboards
+
+## Author
+
+**Aastha Mahajan**
+
+Computer Engineering
+Thapar Institute of Engineering and Technology
+
+GitHub:
+https://github.com/aasthamahajan19
+
+## Project Objective
+
+The objective of SmartSpend is to provide a secure and scalable financial management backend while demonstrating practical software engineering concepts including:
+
+* REST API development
+* Java backend development
+* Database management
+* Authentication and authorization
+* Domain-driven architecture
+* Business rule validation
+* Statistical analysis
+* API documentation
+* Automated testing
+* Version control
