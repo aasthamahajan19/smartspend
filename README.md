@@ -267,13 +267,13 @@ Make sure the following are installed:
 Clone the repository:
 
 ```bash
-git clone https://github.com/aasthamahajan19/intiva-api-platform.git
+git clone https://github.com/aasthamahajan19/smartspend.git
 ```
 
 Navigate to the project:
 
 ```bash
-cd intiva-api-platform
+cd smartspend
 ```
 
 Build the project:
